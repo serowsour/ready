@@ -449,10 +449,7 @@ fn parse_version(value: &str) -> Version {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        SiteConfig, load_catalog,
-        folder_matches_version, parse_version,
-    };
+    use super::{SiteConfig, folder_matches_version, load_catalog, parse_version};
     use std::{fs, path::Path};
 
     fn test_config() -> SiteConfig {
@@ -497,10 +494,8 @@ mod tests {
 
     #[test]
     fn catalogue_picks_published_os_and_app_patch_versions() {
-        let root = std::env::temp_dir().join(format!(
-            "ready-site-catalog-test-{}",
-            std::process::id()
-        ));
+        let root =
+            std::env::temp_dir().join(format!("ready-site-catalog-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).expect("create test root");
 
@@ -594,11 +589,18 @@ mod tests {
         let catalog = load_catalog(&root, &test_config());
 
         assert_eq!(
-            catalog.latest_release.as_ref().map(|release| release.version.as_str()),
+            catalog
+                .latest_release
+                .as_ref()
+                .map(|release| release.version.as_str()),
             Some("0.2.0")
         );
         assert_eq!(
-            catalog.updates.iter().map(|update| update.version.as_str()).collect::<Vec<_>>(),
+            catalog
+                .updates
+                .iter()
+                .map(|update| update.version.as_str())
+                .collect::<Vec<_>>(),
             vec!["0.1.1", "0.2.1"]
         );
         assert_eq!(catalog.apps.len(), 1);
