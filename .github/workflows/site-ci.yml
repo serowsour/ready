@@ -48,3 +48,20 @@ jobs:
           for file in releases/examples/*.json; do
             python -m json.tool "$file" > /dev/null
           done
+
+      - name: Smoke test local website
+        run: |
+          set -euo pipefail
+          cargo run --quiet > /tmp/ready-site.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/api/catalog.json > /tmp/ready-catalog.json; then
+              break
+            fi
+            sleep 1
+          done
+
+          python -c 'import json; data=json.load(open("/tmp/ready-catalog.json", encoding="utf-8")); assert data["site_name"] == "Ready OS"; assert data["latest_release"] is None; assert isinstance(data["apps"], list)'
+          curl --fail --silent http://127.0.0.1:3000/ | grep -q "Your system."
