@@ -36,12 +36,14 @@ Large files are not stored in Git. ISO images and package archives belong in Git
 
 ## Validation
 
-GitHub Actions run 15 passed on code commit `c74bc03098d0b4e29c4d2d696dcb3a1a8c2b0dc6`:
+GitHub Actions run 17 passed on commit `076217334adbbadaa752b08f2bdbcead2b15c81f`:
 
 - `cargo fmt --all -- --check`
 - `cargo test --all-targets`
 - `cargo check --all-targets`
+- `node --check static/js/desktop.js`
+- JSON validation for `config/site.json`, `gallery/screenshots.json`, and all example manifests.
 
-The Rust unit tests cover numeric Semantic Version ordering and release-folder/manifest version matching.
+The Rust unit tests cover numeric Semantic Version ordering and release-folder/manifest version matching. All five CI checks passed.
 
-The CI workflow now also checks the website JavaScript syntax with Node.js and validates the configuration, gallery index, and example JSON manifests. Those additional checks run on the next workflow execution. No browser end-to-end/visual test has been performed, and no public hosting or domain has been configured. Do not mark the site as production-ready on the basis of the current scaffold alone.
+No browser end-to-end/visual test has been performed, and no public hosting or domain has been configured. Do not mark the site as production-ready on the basis of the current scaffold alone.
