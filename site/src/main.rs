@@ -449,8 +449,37 @@ fn parse_version(value: &str) -> Version {
 
 #[cfg(test)]
 mod tests {
-    use super::{folder_matches_version, parse_version};
-    use std::path::Path;
+    use super::{
+        SiteConfig, load_catalog,
+        folder_matches_version, parse_version,
+    };
+    use std::{fs, path::Path};
+
+    fn test_config() -> SiteConfig {
+        SiteConfig {
+            schema_version: 1,
+            site_name: "Ready OS test".to_owned(),
+            listen_address: "127.0.0.1:3000".to_owned(),
+            repositories: super::RepositoryLinks {
+                readyos: "https://github.com/serowsour/readyos".to_owned(),
+                ready_website: "https://github.com/serowsour/ready".to_owned(),
+                ready_updates: "https://github.com/serowsour/readyupdates".to_owned(),
+                ready_apps: "https://github.com/serowsour/ready_apps".to_owned(),
+                ready_releases: "https://github.com/serowsour/ready/releases".to_owned(),
+            },
+            mirror: super::MirrorConfig {
+                label: "Test mirror".to_owned(),
+                base_url: None,
+                path_template: "readyos/{version}/{filename}".to_owned(),
+            },
+        }
+    }
+
+    fn write_file(root: &Path, relative_path: &str, content: &str) {
+        let path = root.join(relative_path);
+        fs::create_dir_all(path.parent().expect("file parent")).expect("create test folder");
+        fs::write(path, content).expect("write test fixture");
+    }
 
     #[test]
     fn semantic_versions_are_sorted_numerically() {
@@ -464,5 +493,119 @@ mod tests {
         assert!(folder_matches_version(Path::new("v0.2.0"), "0.2.0"));
         assert!(!folder_matches_version(Path::new("v0.1.0"), "0.2.0"));
         assert!(!folder_matches_version(Path::new("invalid"), "invalid"));
+    }
+
+    #[test]
+    fn catalogue_picks_published_os_and_app_patch_versions() {
+        let root = std::env::temp_dir().join(format!(
+            "ready-site-catalog-test-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).expect("create test root");
+
+        write_file(
+            &root,
+            "releases/os/v0.1.0/release.json",
+            r#"{
+                "schema_version": 1,
+                "version": "0.1.0",
+                "channel": "beta",
+                "status": "published",
+                "summary": "First beta"
+            }"#,
+        );
+        write_file(
+            &root,
+            "releases/os/v0.1.0/updates/v0.1.1/update.json",
+            r#"{
+                "schema_version": 1,
+                "from_version": "0.1.0",
+                "version": "0.1.1",
+                "status": "published",
+                "summary": "First beta patch"
+            }"#,
+        );
+        write_file(
+            &root,
+            "releases/os/v0.2.0/release.json",
+            r#"{
+                "schema_version": 1,
+                "version": "0.2.0",
+                "channel": "beta",
+                "status": "published",
+                "summary": "Second beta"
+            }"#,
+        );
+        write_file(
+            &root,
+            "releases/os/v0.2.0/updates/v0.2.1/update.json",
+            r#"{
+                "schema_version": 1,
+                "from_version": "0.2.0",
+                "version": "0.2.1",
+                "status": "published",
+                "summary": "Second beta patch"
+            }"#,
+        );
+        write_file(
+            &root,
+            "releases/os/v0.9.0/release.json",
+            r#"{
+                "schema_version": 1,
+                "version": "0.9.0",
+                "channel": "beta",
+                "status": "draft",
+                "summary": "Unpublished draft"
+            }"#,
+        );
+        write_file(
+            &root,
+            "releases/apps/ready-calc/v0.1.0/app.json",
+            r#"{
+                "schema_version": 1,
+                "app_id": "ready-calc",
+                "name": "Ready Calc",
+                "version": "0.1.0",
+                "status": "published",
+                "summary": "A first-party calculator",
+                "minimum_os_version": "0.1.0",
+                "source_repository": "https://github.com/serowsour/ready_apps"
+            }"#,
+        );
+        write_file(
+            &root,
+            "releases/apps/ready-calc/v0.1.0/updates/v0.1.1/update.json",
+            r#"{
+                "schema_version": 1,
+                "from_version": "0.1.0",
+                "version": "0.1.1",
+                "status": "published",
+                "summary": "Calculator patch",
+                "minimum_os_version": "0.1.0"
+            }"#,
+        );
+        write_file(
+            &root,
+            "gallery/screenshots.json",
+            r#"{"schema_version":1,"screenshots":[]}"#,
+        );
+
+        let catalog = load_catalog(&root, &test_config());
+
+        assert_eq!(
+            catalog.latest_release.as_ref().map(|release| release.version.as_str()),
+            Some("0.2.0")
+        );
+        assert_eq!(
+            catalog.updates.iter().map(|update| update.version.as_str()).collect::<Vec<_>>(),
+            vec!["0.1.1", "0.2.1"]
+        );
+        assert_eq!(catalog.apps.len(), 1);
+        assert_eq!(catalog.apps[0].version, "0.1.1");
+        assert_eq!(catalog.apps[0].minimum_os_version, "0.1.0");
+        assert_eq!(catalog.app_updates.len(), 1);
+
+        fs::remove_dir_all(&root).expect("remove test fixture");
     }
 }
