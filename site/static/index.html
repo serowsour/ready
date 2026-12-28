@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <meta name="description" content="Ready OS — an Arch Linux-based desktop operating system project.">
+  <title>Ready OS — A desktop made ready</title>
+  <link rel="stylesheet" href="/css/desktop.css">
+  <script src="/js/desktop.js" defer></script>
+</head>
+<body>
+  <div class="wallpaper" aria-hidden="true"></div>
+  <header class="top-panel">
+    <a class="brand" href="#home" aria-label="Ready OS home"><span class="brand-mark">R</span><span>ready<span class="brand-muted">.os</span></span></a>
+    <div class="panel-center"><span>Workspace 01</span><i>/</i><span class="beta-state"><b></b> Public beta</span></div>
+    <div class="panel-right"><span>READY OS</span><time id="desktop-clock">--:--:--</time></div>
+  </header>
+
+  <div class="desktop">
+    <nav class="dock" aria-label="Main navigation">
+      <a class="dock-item active" href="#home" aria-current="page"><span class="dock-icon">⌂</span><small>Home</small></a>
+      <a class="dock-item" href="#about"><span class="dock-icon">ⓘ</span><small>About</small></a>
+      <a class="dock-item" href="#system"><span class="dock-icon">⌘</span><small>System</small></a>
+      <a class="dock-item" href="#downloads"><span class="dock-icon">⇩</span><small>Downloads</small></a>
+      <a class="dock-item" href="#apps"><span class="dock-icon">▦</span><small>Apps</small></a>
+      <a class="dock-item" href="#gallery"><span class="dock-icon">▧</span><small>Gallery</small></a>
+      <span class="dock-separator"></span>
+      <a class="dock-item" href="https://github.com/serowsour/ready" target="_blank" rel="noopener noreferrer"><span class="dock-icon">↗</span><small>GitHub</small></a>
+    </nav>
+
+    <main class="workspace">
+      <div class="window">
+        <div class="window-bar">
+          <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span>Ready OS <b>/</b> Project workspace</span>
+          <span class="window-status">● ONLINE</span>
+        </div>
+
+        <section class="view hero-view" id="home">
+          <div class="hero-copy">
+            <div class="eyebrow"><span></span> A different kind of desktop</div>
+            <h1>Your system.<br><em>Your rhythm.</em></h1>
+            <p class="hero-lede">Ready OS is an Arch Linux-based desktop project built around one simple idea: the whole experience should feel like it belongs together.</p>
+            <div class="hero-actions"><a class="button primary" href="#downloads">Explore downloads <b>↗</b></a><a class="button secondary" href="#about">About the project</a></div>
+            <div class="hero-meta"><i></i><strong>Public beta</strong><span>·</span><span id="release-status">No public release available yet</span></div>
+          </div>
+          <div class="hero-art" aria-label="Abstract illustration of the Ready desktop">
+            <div class="halo halo-a"></div><div class="halo halo-b"></div>
+            <div class="mock-window">
+              <div class="mock-title"><i></i><i></i><i></i><span>ready://workspace</span></div>
+              <div class="mock-body"><div class="mock-dock"><i></i><i></i><i></i><i></i></div><div class="mock-copy"><small>GOOD TO SEE YOU</small><strong>Make room<br>for what matters.</strong><div class="mock-cards"><i></i><i></i><i></i></div></div></div>
+            </div>
+            <span class="floating-note note-a">✦ &nbsp;Thoughtful by design</span><span class="floating-note note-b">↗ &nbsp;Open foundations</span>
+          </div>
+        </section>
+
+        <section class="view" id="about">
+          <div class="section-head"><div class="eyebrow"><span></span> The story so far</div><h2>It started <em>almost by accident.</em></h2><p>A random idea turned into a project about making a Linux desktop feel intentional, welcoming, and recognisably its own.</p></div>
+          <div class="story-grid">
+            <article class="story-copy">
+              <small class="kicker">01 — THE BEGINNING</small><h3>One thought led to another.</h3>
+              <p>Ready OS did not begin as a grand operating-system roadmap. It started with curiosity: what if the desktop, the settings, the little utilities, and the installation experience all felt like parts of the same product?</p>
+              <p>That small idea kept growing. A desktop concept became a collection of first-party app ideas, then a plan for installation, updates, recovery, release management, and a public home for the project.</p>
+              <p>That is the story behind the name: Ready OS is an attempt to make the everyday parts of a computer feel ready to work together. It is still an experiment, and the project is learning as it goes.</p>
+            </article>
+            <aside class="quote-card"><span>“</span><p>Not another Linux distribution for the sake of it. A desktop experience with a point of view.</p><small>THE IDEA BEHIND READY OS</small></aside>
+          </div>
+          <div class="principles">
+            <article><b>01</b><h3>Respect the upstream</h3><p>Build on open projects, preserve attribution, respect their licences, and credit the people who make the foundations possible.</p></article>
+            <article><b>02</b><h3>Make the details fit</h3><p>Design system tools and the desktop as one connected experience, without replacing mature upstream controls unnecessarily.</p></article>
+            <article><b>03</b><h3>Be honest about status</h3><p>Clearly separate what works today from what is experimental, planned, or not yet available.</p></article>
+          </div>
+        </section>
+
+        <section class="view" id="system">
+          <div class="section-head"><div class="eyebrow"><span></span> Under the surface</div><h2>Familiar foundations.<br><em>A Ready layer on top.</em></h2><p>Ready OS aims to make the desktop feel integrated while leaving core system responsibilities with the upstream tools that already do them well.</p></div>
+          <div class="architecture">
+            <article><b>01</b><span>⌘</span><div><h3>Arch Linux base</h3><p>The package ecosystem and core Linux userland come from Arch Linux. Upstream packages remain the source of truth for their own components.</p></div><small>FOUNDATION</small></article>
+            <article><b>02</b><span>▦</span><div><h3>Desktop experience</h3><p>Desktop choices and visual presets sit above the base system. Ready-specific settings should integrate with native desktop settings rather than duplicate every upstream control.</p></div><small>DESKTOP</small></article>
+            <article><b>03</b><span>◈</span><div><h3>Ready applications</h3><p>First-party utilities are developed separately. A “Ready OS verified” label must only be used after real source, review, signing, and update checks exist.</p></div><small>APPLICATIONS</small></article>
+            <article><b>04</b><span>⇧</span><div><h3>Updates and releases</h3><p>System packages belong in the Ready updates repository. This website reads release manifests and links to assets; it is not itself a package manager.</p></div><small>DELIVERY</small></article>
+          </div>
+          <div class="repo-grid">
+            <a href="https://github.com/serowsour/readyos" target="_blank" rel="noopener noreferrer"><small>System source</small><strong>readyos ↗</strong></a>
+            <a href="https://github.com/serowsour/readyupdates" target="_blank" rel="noopener noreferrer"><small>Package updates</small><strong>readyupdates ↗</strong></a>
+            <a href="https://github.com/serowsour/ready_apps" target="_blank" rel="noopener noreferrer"><small>First-party apps</small><strong>ready_apps ↗</strong></a>
+          </div>
+        </section>
+
+        <section class="view" id="downloads">
+          <div class="section-head"><div class="eyebrow"><span></span> Release centre</div><h2>Find your <em>Ready build.</em></h2><p>Official downloads, checksums, and update history. This page is populated from versioned JSON manifests in the Ready website repository.</p></div>
+          <div id="release-content" class="dynamic-content"><div class="empty-card"><span class="empty-icon">⇩</span><small>NO PUBLIC BUILD YET</small><h3>The download shelf is being prepared.</h3><p>There is no published Ready OS ISO in the release catalogue yet. We will not show placeholder files or invented download links as real releases.</p><a class="button secondary" href="https://github.com/serowsour/ready/releases" target="_blank" rel="noopener noreferrer">Check GitHub Releases ↗</a></div></div>
+          <div class="download-guides">
+            <article><small class="kicker">BEFORE INSTALLING</small><h3>Read the beta notice</h3><p>Back up your data, check hardware compatibility, and use a disposable test machine where possible.</p></article>
+            <article><small class="kicker">INTEGRITY</small><h3>Verify every download</h3><p>Compare the published SHA-256 checksum with the file you downloaded. A checksum is not a digital signature.</p></article>
+            <article><small class="kicker">SYSTEM UPDATES</small><h3>Separate update channel</h3><p>System package updates are maintained separately from ISO downloads.</p><a href="https://github.com/serowsour/readyupdates">Ready updates ↗</a></article>
+          </div>
+          <div class="version-note"><strong>How version ordering works</strong><p>Versions are compared using Semantic Versioning, not alphabetical folder-name sorting. For example, <code>0.2.0</code> is newer than <code>0.1.0</code>, and <code>0.10.0</code> is newer than <code>0.2.0</code>. Patch updates stay grouped under the release line they update.</p></div>
+        </section>
+
+        <section class="view" id="apps">
+          <div class="section-head"><div class="eyebrow"><span></span> First-party software</div><h2>Small tools.<br><em>One familiar language.</em></h2><p>Ready OS applications are developed and released separately. Each app manifest declares the minimum Ready OS version it supports.</p></div>
+          <div id="apps-content" class="apps-grid"><div class="empty-card"><span class="empty-icon">▦</span><small>CATALOGUE NOT PUBLISHED</small><h3>The app shelf is still being stocked.</h3><p>There are no published app manifests yet. Planned applications are not shown as downloadable software.</p><a class="button secondary" href="https://github.com/serowsour/ready_apps" target="_blank" rel="noopener noreferrer">Open the Ready apps repository ↗</a></div></div>
+          <div class="version-note"><strong>Compatibility is explicit</strong><p>Each app release carries a <code>minimum_os_version</code>. The App Center can use this metadata to avoid offering an app to an incompatible system. “Ready OS verified” remains a separate trust status and must not be inferred from an app merely being listed here.</p></div>
+        </section>
+
+        <section class="view" id="gallery">
+          <div class="section-head"><div class="eyebrow"><span></span> A look around</div><h2>See the desktop <em>take shape.</em></h2><p>Screenshots will be added as real builds are tested. Each image will be labelled with the version it actually represents.</p></div>
+          <div id="gallery-content" class="gallery-grid"><div class="empty-card"><span class="empty-icon">▧</span><small>GALLERY IN PROGRESS</small><h3>No screenshots have been published yet.</h3><p>Add screenshots under <code>site/static/screenshots/</code> and register them in <code>site/gallery/screenshots.json</code>.</p></div></div>
+        </section>
+
+        <section class="beta-warning"><span>!</span><div><strong>Still in beta — and that matters.</strong><p>Features and downloads will appear here only when they are actually published. Nothing on this page is a promise of a finished or stable system.</p></div><a href="#downloads">Release status →</a></section>
+        <footer class="window-footer"><span><i></i> Ready OS is in active beta development</span><span>Independent project · Built around Arch Linux</span></footer>
+      </div>
+      <footer class="desktop-footer"><span>© Ready OS contributors</span><span><a href="https://github.com/serowsour/ready" target="_blank" rel="noopener noreferrer">Source & release metadata ↗</a></span></footer>
+    </main>
+  </div>
+  <noscript><p class="noscript">JavaScript is required for the live clock and dynamic release catalogue. The project information remains available in the repository README.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "app_id": "ready-calc",
+  "name": "Ready Calc",
+  "version": "0.1.0",
+  "status": "draft",
+  "summary": "Example only. Replace with the real application summary.",
+  "minimum_os_version": "0.1.0",
+  "minimum_app_api_version": "0.1.0",
+  "source_repository": "https://github.com/serowsour/ready_apps",
+  "package_url": null,
+  "sha256": null
+}

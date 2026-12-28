@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "site_name": "Ready OS",
+  "listen_address": "127.0.0.1:3000",
+  "repositories": {
+    "readyos": "https://github.com/serowsour/readyos",
+    "ready_website": "https://github.com/serowsour/ready",
+    "ready_updates": "https://github.com/serowsour/readyupdates",
+    "ready_apps": "https://github.com/serowsour/ready_apps",
+    "ready_releases": "https://github.com/serowsour/ready/releases"
+  },
+  "mirror": {
+    "label": "Ready OS mirror",
+    "base_url": null,
+    "path_template": "readyos/{version}/{filename}"
+  }
+}

@@ -1,0 +1,37 @@
+# 2026-12-28 — Website and release catalogue foundation
+
+## Goal
+
+Establish the public Ready OS home in the `ready` repository, with a desktop-inspired interface and a version-aware catalogue for operating-system and first-party application releases.
+
+## Implemented in this change
+
+- Added the repository overview and public beta warning.
+- Added a Rust website scaffold using Axum, Tokio, Serde, Semantic Versioning, and Tower HTTP static-file serving.
+- Added Home, About, System, Downloads, Apps, and Gallery sections.
+- Added a top desktop panel with a browser-local clock, dock navigation, and window-style content surfaces.
+- Added JSON configuration for the project repositories and an optional download mirror.
+- Added catalogue readers for OS release manifests, OS updates, app manifests, and gallery screenshots.
+- Added Semantic Version ordering and folder/manifest consistency checks.
+- Added example manifests that are outside the folders scanned for published releases.
+- Added separate GitHub and optional mirror download paths.
+- Added the public catalogue endpoint at `/api/catalog.json`.
+
+## Release layout
+
+OS updates are nested under their base OS release. App releases are grouped by app identifier and version, and must declare `minimum_os_version`. Published entries are selected by parsing Semantic Version values rather than lexicographically sorting directory names.
+
+Large files are not stored in Git. ISO images and package archives belong in GitHub Release assets or an external mirror/object store. The website repository stores the metadata and links.
+
+## Not configured or claimed
+
+- No public ISO is published by this scaffold.
+- No mirror endpoint has been supplied or configured.
+- No release-signing keys or signature-verification pipeline have been created.
+- No package repository has been populated by this website change.
+- No “Ready OS verified” trust workflow has been implemented.
+- No production hosting or domain has been configured.
+
+## Validation
+
+This entry records what has been added to the repository. Build, formatting, unit tests, and browser validation must be run before the site is considered deployable. Do not mark the site as production-ready on the basis of this scaffold alone.
