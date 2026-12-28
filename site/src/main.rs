@@ -314,7 +314,22 @@ fn read_apps(apps_root: &Path) -> (Vec<AppRelease>, Vec<AppUpdate>) {
             }
 
             if app.status == "published" {
-                app_updates.extend(read_app_updates(&version_dir, &app.app_id, &app.version));
+                let mut release_updates =
+                    read_app_updates(&version_dir, &app.app_id, &app.version);
+                if let Some(latest_update) = release_updates
+                    .iter()
+                    .max_by(|left, right| {
+                        parse_version(&left.version).cmp(&parse_version(&right.version))
+                    })
+                {
+                    app.version = latest_update.version.clone();
+                    if let Some(minimum_os_version) = &latest_update.minimum_os_version {
+                        if Version::parse(minimum_os_version).is_ok() {
+                            app.minimum_os_version = minimum_os_version.clone();
+                        }
+                    }
+                }
+                app_updates.append(&mut release_updates);
 
                 match latest_by_id.get(&app.app_id) {
                     Some(current)
