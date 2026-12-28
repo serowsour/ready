@@ -167,6 +167,20 @@
       minimum.append(node("small", "", "MINIMUM OS"));
       minimum.append(node("strong", "", app.minimum_os_version));
       card.append(minimum);
+
+      const appUpdates = (data.app_updates || []).filter(update => update.app_id === app.app_id);
+      if (appUpdates.length) {
+        const history = node("div", "app-update-history");
+        history.append(node("small", "", "PUBLISHED UPDATES"));
+        appUpdates.forEach(update => {
+          const line = node("div", "app-update-line");
+          line.append(node("strong", "", update.from_version + " → " + update.version));
+          if (update.release_date) line.append(node("time", "", update.release_date));
+          history.append(line);
+        });
+        card.append(history);
+      }
+
       const source = externalLink("Source & release ↗",
         validHttpUrl(app.source_repository || "") ? app.source_repository : data.repositories.ready_apps,
         "app-source");
