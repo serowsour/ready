@@ -11,10 +11,12 @@ Establish the public Ready OS home in the `ready` repository, with a desktop-ins
 - Added Home, About, System, Downloads, Apps, and Gallery sections.
 - Added a top desktop panel with a browser-local clock, dock navigation, and window-style content surfaces.
 - Added JSON configuration for the project repositories and an optional download mirror.
-- Added catalogue readers for OS release manifests, OS updates, app manifests, and gallery screenshots.
+- Added catalogue readers for OS release manifests, OS updates, app manifests, app updates, and gallery screenshots.
+- App update manifests are grouped under the app's base version; the API exposes update history and calculates the effective latest app version.
 - Added Semantic Version ordering and folder/manifest consistency checks.
 - Added example manifests that are outside the folders scanned for published releases.
-- Added separate GitHub and optional mirror download paths.
+- Added separate GitHub and optional mirror download paths. GitHub asset URLs must be explicitly present in manifests; the site does not guess asset URLs from filenames.
+- The Downloads section filters gallery screenshots by the selected OS release version, while the Gallery shows all registered screenshots.
 - Added the public catalogue endpoint at `/api/catalog.json`.
 
 ## Release layout
