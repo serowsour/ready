@@ -300,7 +300,7 @@ fn read_apps(apps_root: &Path) -> (Vec<AppRelease>, Vec<AppUpdate>) {
         };
 
         for version_dir in child_directories(&app_dir) {
-            let Some(app) = read_json::<AppRelease>(&version_dir.join("app.json")) else {
+            let Some(mut app) = read_json::<AppRelease>(&version_dir.join("app.json")) else {
                 continue;
             };
 
