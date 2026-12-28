@@ -1,4 +1,4 @@
-use axum::{routing::get, Json, Router};
+use axum::{Json, Router, routing::get};
 use semver::Version;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -192,7 +192,10 @@ fn validate_config(config: &SiteConfig) -> Result<(), Box<dyn std::error::Error>
         ("ready_website", config.repositories.ready_website.as_str()),
         ("ready_updates", config.repositories.ready_updates.as_str()),
         ("ready_apps", config.repositories.ready_apps.as_str()),
-        ("ready_releases", config.repositories.ready_releases.as_str()),
+        (
+            "ready_releases",
+            config.repositories.ready_releases.as_str(),
+        ),
     ] {
         if !is_http_url(value) {
             return Err(format!("Config value '{name}' must be an HTTP(S) URL").into());
@@ -205,9 +208,7 @@ fn validate_config(config: &SiteConfig) -> Result<(), Box<dyn std::error::Error>
         }
     }
 
-    if config.mirror.path_template.starts_with('/')
-        || config.mirror.path_template.contains("..")
-    {
+    if config.mirror.path_template.starts_with('/') || config.mirror.path_template.contains("..") {
         return Err("mirror.path_template must be a relative path without '..'".into());
     }
 
@@ -229,8 +230,7 @@ fn load_catalog(site_root: &Path, config: &SiteConfig) -> PublicCatalog {
             continue;
         };
 
-        if release.schema_version != 1 || !folder_matches_version(&release_dir, &release.version)
-        {
+        if release.schema_version != 1 || !folder_matches_version(&release_dir, &release.version) {
             eprintln!(
                 "Skipping invalid OS release manifest: {}",
                 release_dir.display()
@@ -242,7 +242,8 @@ fn load_catalog(site_root: &Path, config: &SiteConfig) -> PublicCatalog {
         releases.push(release);
     }
 
-    releases.sort_by(|left, right| parse_version(&left.version).cmp(&parse_version(&right.version)));
+    releases
+        .sort_by(|left, right| parse_version(&left.version).cmp(&parse_version(&right.version)));
     updates.sort_by(|left, right| parse_version(&left.version).cmp(&parse_version(&right.version)));
 
     let latest_release = releases
@@ -314,14 +315,10 @@ fn read_apps(apps_root: &Path) -> (Vec<AppRelease>, Vec<AppUpdate>) {
             }
 
             if app.status == "published" {
-                let mut release_updates =
-                    read_app_updates(&version_dir, &app.app_id, &app.version);
-                if let Some(latest_update) = release_updates
-                    .iter()
-                    .max_by(|left, right| {
-                        parse_version(&left.version).cmp(&parse_version(&right.version))
-                    })
-                {
+                let mut release_updates = read_app_updates(&version_dir, &app.app_id, &app.version);
+                if let Some(latest_update) = release_updates.iter().max_by(|left, right| {
+                    parse_version(&left.version).cmp(&parse_version(&right.version))
+                }) {
                     app.version = latest_update.version.clone();
                     if let Some(minimum_os_version) = &latest_update.minimum_os_version {
                         if Version::parse(minimum_os_version).is_ok() {
@@ -353,11 +350,7 @@ fn read_apps(apps_root: &Path) -> (Vec<AppRelease>, Vec<AppUpdate>) {
     (apps, app_updates)
 }
 
-fn read_app_updates(
-    app_version_dir: &Path,
-    app_id: &str,
-    parent_version: &str,
-) -> Vec<AppUpdate> {
+fn read_app_updates(app_version_dir: &Path, app_id: &str, parent_version: &str) -> Vec<AppUpdate> {
     let mut found = Vec::new();
 
     for update_dir in child_directories(&app_version_dir.join("updates")) {
@@ -388,9 +381,11 @@ fn read_app_updates(
 
 fn read_gallery(path: &Path) -> Vec<Screenshot> {
     match read_json::<GalleryFile>(path) {
-        Some(file) if file.schema_version == 1 => {
-            file.screenshots.into_iter().filter(valid_screenshot).collect()
-        }
+        Some(file) if file.schema_version == 1 => file
+            .screenshots
+            .into_iter()
+            .filter(valid_screenshot)
+            .collect(),
         Some(_) => {
             eprintln!("Unsupported screenshot gallery schema: {}", path.display());
             Vec::new()
