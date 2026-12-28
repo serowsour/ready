@@ -36,4 +36,12 @@ Large files are not stored in Git. ISO images and package archives belong in Git
 
 ## Validation
 
-This entry records what has been added to the repository. Build, formatting, unit tests, and browser validation must be run before the site is considered deployable. Do not mark the site as production-ready on the basis of this scaffold alone.
+GitHub Actions run 15 passed on code commit `c74bc03098d0b4e29c4d2d696dcb3a1a8c2b0dc6`:
+
+- `cargo fmt --all -- --check`
+- `cargo test --all-targets`
+- `cargo check --all-targets`
+
+The Rust unit tests cover numeric Semantic Version ordering and release-folder/manifest version matching.
+
+The CI workflow now also checks the website JavaScript syntax with Node.js and validates the configuration, gallery index, and example JSON manifests. Those additional checks run on the next workflow execution. No browser end-to-end/visual test has been performed, and no public hosting or domain has been configured. Do not mark the site as production-ready on the basis of the current scaffold alone.
