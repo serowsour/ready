@@ -96,9 +96,11 @@ See `releases/examples/os-update.example.json`. Updates are placed under the OS 
 
 The actual signed Arch package repository and package archives belong in `readyupdates`. The website manifest is a public index, not a substitute for Pacman repository metadata or package-signature verification.
 
-### App release manifest
+### App release manifest and app updates
 
 See `releases/examples/app-release.example.json`. Every app release must include `minimum_os_version`. App sources and package distribution belong in `ready_apps`; this site only describes their published versions and links to their source/release locations.
+
+App updates follow the same release-family layout as system updates. For example, an update from `0.1.0` to `0.1.1` for `Ready Calc` belongs at `releases/apps/ready-calc/v0.1.0/updates/v0.1.1/update.json`. Its fields follow the OS update example: `schema_version`, `from_version`, `version`, `status`, `release_date`, `summary`, and optional compatibility/signature metadata. The parent app version must match `from_version`; only `published` updates with a higher SemVer are included. The API reports the effective latest app version and exposes app update history separately.
 
 A minimum OS version is compatibility metadata, not proof that the app is trusted. The “Ready OS verified” badge must remain absent until source provenance, review, package signing, publisher ownership, and update controls have been implemented.
 
