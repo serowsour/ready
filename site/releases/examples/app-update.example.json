@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "from_version": "0.1.0",
+  "version": "0.1.1",
+  "status": "draft",
+  "release_date": null,
+  "summary": "Example only. Describe the real changes included in this app update.",
+  "minimum_os_version": "0.1.0",
+  "package_manifest_url": null,
+  "signature_url": null
+}
