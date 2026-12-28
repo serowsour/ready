@@ -84,7 +84,7 @@ site/
 
 The version in each directory must match the manifest version without the leading `v`. The website validates that relationship and parses versions as Semantic Versioning. Thus `0.2.0` sorts after `0.1.0`, and `0.10.0` sorts after `0.2.0`.
 
-Only manifests with `status: "published"` are eligible for public release display. Example JSON files in `releases/examples/` are outside the folders scanned by the website.
+Only manifests with `status: "published"` are eligible for public release display. The checked-in `os/v0.1.0/`, `os/v0.2.0/`, and `apps/ready-calc/v0.1.0/` entries are draft skeletons for the agreed folder layout; they contain no real download assets and remain hidden from the public download/app lists. Generic example JSON files in `releases/examples/` are outside the folders scanned by the website.
 
 ### OS release manifest
 
