@@ -64,16 +64,9 @@
     return config.mirror.base_url.replace(/\/$/, "") + "/" + path;
   }
 
-  function githubAssetUrl(release, config) {
-    const iso = release.iso;
-    if (!iso) return "";
-    if (validHttpUrl(iso.github_asset_url || "")) return iso.github_asset_url;
-    if (!release.release_tag || !iso.filename ||
-        release.release_tag.includes("/") || iso.filename.includes("/") ||
-        iso.filename.includes("\\")) return "";
-    return config.repositories.ready_releases.replace(/\/$/, "") +
-      "/download/" + encodeURIComponent(release.release_tag) + "/" +
-      encodeURIComponent(iso.filename);
+  function githubAssetUrl(release) {
+    const assetUrl = release.iso && release.iso.github_asset_url;
+    return validHttpUrl(assetUrl || "") ? assetUrl : "";
   }
 
   function renderDownloads(data) {
@@ -103,7 +96,7 @@
     card.append(node("p", "release-summary", release.summary || "No release summary supplied."));
 
     const actions = node("div", "release-actions");
-    const githubUrl = githubAssetUrl(release, data);
+    const githubUrl = githubAssetUrl(release);
     const mirror = mirrorUrl(release, data);
     const github = externalLink("Download from GitHub ↓", githubUrl, "button primary");
     const mirrorLink = externalLink("Download from " + data.mirror.label + " ↓", mirror);
@@ -130,18 +123,54 @@
     }
     root.append(card);
 
-    const updates = (data.updates || []).filter(update => update.from_version === release.version);
-    const history = node("div", "update-history");
-    history.append(node("h3", "", "Ready Updates"));
-    if (!updates.length) {
-      history.append(node("p", "empty-note", "No updates have been published for this release line."));
+    const screenshots = (data.screenshots || []).filter(image =>
+      image.version === release.version &&
+      image.image_path &&
+      image.image_path.startsWith("/screenshots/") &&
+      !image.image_path.includes("..")
+    );
+    if (screenshots.length) {
+      const screenshotSection = node("section", "release-screenshots");
+      screenshotSection.append(node("h3", "", "Screenshots for " + release.version));
+      const screenshotGrid = node("div", "release-screenshot-grid");
+      screenshots.forEach(image => {
+        const figure = node("figure", "release-screenshot");
+        const img = document.createElement("img");
+        img.src = image.image_path;
+        img.alt = image.alt || image.title || "Ready OS screenshot";
+        img.loading = "lazy";
+        figure.append(img);
+        const caption = node("figcaption", "", image.title + " — " + image.caption);
+        figure.append(caption);
+        screenshotGrid.append(figure);
+      });
+      screenshotSection.append(screenshotGrid);
+      root.append(screenshotSection);
+    }
+
+    const history = node("section", "release-history");
+    history.append(node("h3", "", "Release and update history"));
+    const publishedReleases = (data.os_releases || [])
+      .filter(item => item.status === "published");
+    if (!publishedReleases.length) {
+      history.append(node("p", "empty-note", "No published OS releases are listed."));
     } else {
-      updates.forEach(update => {
-        const row = node("article", "update-row");
-        row.append(node("strong", "", update.from_version + "  →  " + update.version));
-        row.append(node("time", "", update.release_date || "Date not published"));
-        row.append(node("p", "", update.summary));
-        history.append(row);
+      publishedReleases.forEach(item => {
+        const group = node("article", "release-history-group");
+        const heading = node("div", "release-history-heading");
+        heading.append(node("strong", "", "Ready OS " + item.version));
+        heading.append(node("small", "", item.release_date || "Date not published"));
+        group.append(heading);
+        group.append(node("p", "", item.summary || "No release summary supplied."));
+        const updates = (data.updates || []).filter(update => update.from_version === item.version);
+        updates.forEach(update => {
+          const row = node("div", "update-row");
+          row.append(node("strong", "", update.from_version + "  →  " + update.version));
+          row.append(node("time", "", update.release_date || "Date not published"));
+          row.append(node("p", "", update.summary));
+          group.append(row);
+        });
+        history.append(group);
       });
     }
     root.append(history);
