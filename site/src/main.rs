@@ -107,6 +107,16 @@ struct AppRelease {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
+struct AppUpdate {
+    app_id: String,
+    from_version: String,
+    version: String,
+    release_date: Option<String>,
+    summary: String,
+    minimum_os_version: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
 struct Screenshot {
     title: String,
     caption: String,
@@ -124,6 +134,7 @@ struct PublicCatalog {
     os_releases: Vec<OsRelease>,
     updates: Vec<OsUpdate>,
     apps: Vec<AppRelease>,
+    app_updates: Vec<AppUpdate>,
     screenshots: Vec<Screenshot>,
 }
 
@@ -144,14 +155,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config: SiteConfig = serde_json::from_slice(&fs::read(config_path)?)?;
     validate_config(&config)?;
     let address: SocketAddr = config.listen_address.parse()?;
+    let site_name = config.site_name.clone();
 
     let app = Router::new()
         .route("/api/catalog.json", get(public_catalog))
-        .fallback_service(ServeDir::new(site_root.join("static")).append_index_html_on_directories(true))
+        .fallback_service(
+            ServeDir::new(site_root.join("static")).append_index_html_on_directories(true),
+        )
         .with_state(AppState { site_root, config });
 
     let listener = tokio::net::TcpListener::bind(address).await?;
-    println!("{} website listening on http://{address}", "Ready OS");
+    println!("{site_name} website listening on http://{address}");
     axum::serve(listener, app).await?;
     Ok(())
 }
@@ -172,6 +186,7 @@ fn validate_config(config: &SiteConfig) -> Result<(), Box<dyn std::error::Error>
     if config.schema_version != 1 {
         return Err(format!("Unsupported site config schema: {}", config.schema_version).into());
     }
+
     for (name, value) in [
         ("readyos", config.repositories.readyos.as_str()),
         ("ready_website", config.repositories.ready_website.as_str()),
@@ -183,11 +198,19 @@ fn validate_config(config: &SiteConfig) -> Result<(), Box<dyn std::error::Error>
             return Err(format!("Config value '{name}' must be an HTTP(S) URL").into());
         }
     }
+
     if let Some(base) = &config.mirror.base_url {
         if !base.trim().is_empty() && !is_http_url(base) {
             return Err("mirror.base_url must be an HTTP(S) URL or null".into());
         }
     }
+
+    if config.mirror.path_template.starts_with('/')
+        || config.mirror.path_template.contains("..")
+    {
+        return Err("mirror.path_template must be a relative path without '..'".into());
+    }
+
     Ok(())
 }
 
@@ -205,12 +228,17 @@ fn load_catalog(site_root: &Path, config: &SiteConfig) -> PublicCatalog {
         let Some(release) = read_json::<OsRelease>(&release_dir.join("release.json")) else {
             continue;
         };
-        if release.schema_version != 1 || !folder_matches_version(&release_dir, &release.version) {
-            eprintln!("Skipping invalid OS release manifest: {}", release_dir.display());
+
+        if release.schema_version != 1 || !folder_matches_version(&release_dir, &release.version)
+        {
+            eprintln!(
+                "Skipping invalid OS release manifest: {}",
+                release_dir.display()
+            );
             continue;
         }
 
-        updates.extend(read_updates(&release_dir, &release.version));
+        updates.extend(read_os_updates(&release_dir, &release.version));
         releases.push(release);
     }
 
@@ -223,7 +251,7 @@ fn load_catalog(site_root: &Path, config: &SiteConfig) -> PublicCatalog {
         .max_by(|left, right| parse_version(&left.version).cmp(&parse_version(&right.version)))
         .cloned();
 
-    let apps = read_latest_apps(&site_root.join("releases").join("apps"));
+    let (apps, app_updates) = read_apps(&site_root.join("releases").join("apps"));
     let screenshots = read_gallery(&site_root.join("gallery").join("screenshots.json"));
 
     PublicCatalog {
@@ -234,55 +262,113 @@ fn load_catalog(site_root: &Path, config: &SiteConfig) -> PublicCatalog {
         os_releases: releases,
         updates,
         apps,
+        app_updates,
         screenshots,
     }
 }
 
-fn read_updates(release_dir: &Path, parent_version: &str) -> Vec<OsUpdate> {
+fn read_os_updates(release_dir: &Path, parent_version: &str) -> Vec<OsUpdate> {
     let mut found = Vec::new();
+
     for update_dir in child_directories(&release_dir.join("updates")) {
         let Some(update) = read_json::<OsUpdate>(&update_dir.join("update.json")) else {
             continue;
         };
+
         let valid = update.schema_version == 1
             && update.status == "published"
             && update.from_version == parent_version
             && folder_matches_version(&update_dir, &update.version)
             && parse_version(&update.version) > parse_version(parent_version);
+
         if valid {
             found.push(update);
         }
     }
+
     found
 }
 
-fn read_latest_apps(apps_root: &Path) -> Vec<AppRelease> {
-    let mut latest: BTreeMap<String, AppRelease> = BTreeMap::new();
+fn read_apps(apps_root: &Path) -> (Vec<AppRelease>, Vec<AppUpdate>) {
+    let mut latest_by_id: BTreeMap<String, AppRelease> = BTreeMap::new();
+    let mut app_updates = Vec::new();
+
     for app_dir in child_directories(apps_root) {
+        let Some(folder_app_id) = app_dir.file_name().and_then(|name| name.to_str()) else {
+            continue;
+        };
+
         for version_dir in child_directories(&app_dir) {
             let Some(app) = read_json::<AppRelease>(&version_dir.join("app.json")) else {
                 continue;
             };
+
             let valid = app.schema_version == 1
-                && app.status == "published"
+                && app.app_id == folder_app_id
                 && folder_matches_version(&version_dir, &app.version)
                 && Version::parse(&app.minimum_os_version).is_ok();
+
             if !valid {
+                eprintln!("Skipping invalid app manifest: {}", version_dir.display());
                 continue;
             }
 
-            match latest.get(&app.app_id) {
-                Some(current) if parse_version(&current.version) >= parse_version(&app.version) => {}
-                _ => {
-                    latest.insert(app.app_id.clone(), app);
+            if app.status == "published" {
+                app_updates.extend(read_app_updates(&version_dir, &app.app_id, &app.version));
+
+                match latest_by_id.get(&app.app_id) {
+                    Some(current)
+                        if parse_version(&current.version) >= parse_version(&app.version) => {}
+                    _ => {
+                        latest_by_id.insert(app.app_id.clone(), app);
+                    }
                 }
             }
         }
     }
 
-    let mut apps: Vec<_> = latest.into_values().collect();
+    let mut apps: Vec<_> = latest_by_id.into_values().collect();
     apps.sort_by(|left, right| left.name.to_lowercase().cmp(&right.name.to_lowercase()));
-    apps
+    app_updates.sort_by(|left, right| {
+        left.app_id
+            .cmp(&right.app_id)
+            .then_with(|| parse_version(&left.version).cmp(&parse_version(&right.version)))
+    });
+
+    (apps, app_updates)
+}
+
+fn read_app_updates(
+    app_version_dir: &Path,
+    app_id: &str,
+    parent_version: &str,
+) -> Vec<AppUpdate> {
+    let mut found = Vec::new();
+
+    for update_dir in child_directories(&app_version_dir.join("updates")) {
+        let Some(update) = read_json::<OsUpdate>(&update_dir.join("update.json")) else {
+            continue;
+        };
+
+        let valid = update.schema_version == 1
+            && update.status == "published"
+            && update.from_version == parent_version
+            && folder_matches_version(&update_dir, &update.version)
+            && parse_version(&update.version) > parse_version(parent_version);
+
+        if valid {
+            found.push(AppUpdate {
+                app_id: app_id.to_owned(),
+                from_version: update.from_version,
+                version: update.version,
+                release_date: update.release_date,
+                summary: update.summary,
+                minimum_os_version: update.minimum_os_version,
+            });
+        }
+    }
+
+    found
 }
 
 fn read_gallery(path: &Path) -> Vec<Screenshot> {
@@ -309,11 +395,13 @@ fn child_directories(path: &Path) -> Vec<PathBuf> {
     let Ok(entries) = fs::read_dir(path) else {
         return Vec::new();
     };
+
     let mut directories: Vec<_> = entries
         .filter_map(Result::ok)
         .map(|entry| entry.path())
         .filter(|path| path.is_dir())
         .collect();
+
     directories.sort();
     directories
 }
@@ -327,6 +415,7 @@ fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Option<T> {
             return None;
         }
     };
+
     match serde_json::from_slice(&bytes) {
         Ok(value) => Some(value),
         Err(error) => {
@@ -340,6 +429,7 @@ fn folder_matches_version(folder: &Path, version: &str) -> bool {
     let Some(name) = folder.file_name().and_then(|name| name.to_str()) else {
         return false;
     };
+
     name.strip_prefix('v').unwrap_or(name) == version && Version::parse(version).is_ok()
 }
 
