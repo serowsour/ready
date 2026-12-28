@@ -102,11 +102,13 @@ See `releases/examples/app-release.example.json`. Every app release must include
 
 App updates follow the same release-family layout as system updates. For example, an update from `0.1.0` to `0.1.1` for `Ready Calc` belongs at `releases/apps/ready-calc/v0.1.0/updates/v0.1.1/update.json`. Its fields follow the OS update example: `schema_version`, `from_version`, `version`, `status`, `release_date`, `summary`, and optional compatibility/signature metadata. The parent app version must match `from_version`; only `published` updates with a higher SemVer are included. The API reports the effective latest app version and exposes app update history separately.
 
+App updates are nested inside the app's base version folder, and the API calculates the effective app version from the latest published app patch while retaining its update history.
+
 A minimum OS version is compatibility metadata, not proof that the app is trusted. The “Ready OS verified” badge must remain absent until source provenance, review, package signing, publisher ownership, and update controls have been implemented.
 
 ## Downloads and mirrors
 
-The GitHub asset URL can be supplied directly in a release manifest. If absent, the site can construct the standard GitHub Release asset URL from the configured Ready Releases URL, release tag, and a safe filename.
+The exact GitHub asset URL must be supplied in the release manifest. The site does not guess an asset URL from a tag and filename, because that can create a download link to a file that was never uploaded. The release page link can fall back to the configured Ready Releases page.
 
 A mirror link is shown only when either:
 - the release manifest contains a valid HTTP(S) `mirror_url`; or
@@ -118,7 +120,7 @@ SHA-256 is an integrity check only. It does not authenticate the publisher. A fu
 
 ## Gallery
 
-Put screenshots in `static/screenshots/` and add entries to `gallery/screenshots.json`. Use a clear alt description, an accurate caption, and the exact Ready OS version shown in the screenshot. The catalogue reader accepts local paths beginning with `/screenshots/` and rejects parent-directory traversal.
+Put screenshots in `static/screenshots/` and add entries to `gallery/screenshots.json`. Use a clear alt description, an accurate caption, and the exact Ready OS version shown in the screenshot. The catalogue reader accepts local paths beginning with `/screenshots/` and rejects parent-directory traversal. The Downloads section filters the same screenshot index by the selected release version, while the Gallery shows the complete registered collection.
 
 ## Open-source dependencies
 
