@@ -8,7 +8,7 @@ The website is a Rust HTTP application with a desktop-inspired single-page inter
 - Internet access for the first Cargo dependency resolution.
 - The repository's `site/config/site.json`.
 
-Dependency versions are declared in `Cargo.toml`. Once the application has been built and reviewed, commit the generated `Cargo.lock` so CI and production resolve the same dependency graph.
+`Cargo.lock` is not committed yet. Cargo generates it on the first build; commit that generated lockfile before production deployment so CI and production resolve the same dependency graph.
 
 ## Run locally
 
