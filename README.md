@@ -84,9 +84,9 @@ The `readyupdates` repository is the intended home for actual system package upd
 
 ## Website
 
-The website lives entirely in `site/`. It is a Rust server-rendered application with a desktop-inspired interface: a top panel with a live local clock, a dock-like navigation bar, and window-style content panels.
+The website lives entirely in `site/`. It is a Rust HTTP application that serves a desktop-inspired static interface (HTML, CSS, and JavaScript) and exposes a Rust-powered release catalogue API. The interface has a top panel with a live local clock, dock navigation, and desktop-style content sections.
 
-The Rust application reads the configuration and release catalogue from disk. It renders the latest published OS release by comparing parsed Semantic Versions, exposes the catalogue at `/api/catalog.json`, and provides About, How it works, Downloads, Apps, and Gallery pages.
+The Rust service reads the configuration and release manifests from disk, compares published versions using Semantic Versioning, and exposes the result at `/api/catalog.json`. The browser uses that API to populate the Downloads, Apps, and Gallery sections. This is a static frontend served by Rust, not a server-rendered template application.
 
 See [site/README.md](site/README.md) for setup, configuration, folder conventions, and development commands.
 
