@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "from_version": "0.1.0",
+  "version": "0.1.1",
+  "status": "draft",
+  "release_date": null,
+  "summary": "Draft Ready Calc update entry for the 0.1.0 app release.",
+  "minimum_os_version": "0.1.0",
+  "package_manifest_url": null,
+  "signature_url": null
+}

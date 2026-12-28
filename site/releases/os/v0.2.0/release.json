@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "version": "0.2.0",
+  "channel": "beta",
+  "status": "draft",
+  "release_date": null,
+  "summary": "Draft release entry. Replace this with notes for a tested and published Ready OS 0.2.0 build.",
+  "release_tag": "readyos-v0.2.0",
+  "release_page_url": null,
+  "iso": {
+    "filename": "readyos-0.2.0-x86_64.iso",
+    "sha256": null,
+    "size_bytes": null,
+    "github_asset_url": null,
+    "mirror_url": null,
+    "signature_url": null
+  },
+  "minimum_readyupdates_version": "0.2.0",
+  "minimum_ready_apps_version": "0.2.0"
+}
