@@ -78,3 +78,10 @@ h1 em,h2 em { color: #aab8ff; background: linear-gradient(100deg,#aab5ff 10%,#81
   .empty-card { padding: 24px 15px; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+
+/* First-party application update history */
+.app-update-history { margin: 11px 0 13px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.app-update-history > small { display: block; margin-bottom: 8px; color: #8292aa; font: 8px var(--mono); letter-spacing: .1em; }
+.app-update-line { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; color: #aebbd0; font: 8px var(--mono); }
+.app-update-line time { color: #74839b; white-space: nowrap; }
