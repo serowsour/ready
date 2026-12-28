@@ -102,7 +102,7 @@ See `releases/examples/app-release.example.json`. Every app release must include
 
 App updates follow the same release-family layout as system updates. For example, an update from `0.1.0` to `0.1.1` for `Ready Calc` belongs at `releases/apps/ready-calc/v0.1.0/updates/v0.1.1/update.json`. Its fields follow the OS update example: `schema_version`, `from_version`, `version`, `status`, `release_date`, `summary`, and optional compatibility/signature metadata. The parent app version must match `from_version`; only `published` updates with a higher SemVer are included. The API reports the effective latest app version and exposes app update history separately.
 
-App updates are nested inside the app's base version folder, and the API calculates the effective app version from the latest published app patch while retaining its update history.
+App updates are nested inside the app's base version folder, and the API calculates the effective app version from the latest published app patch while retaining its update history. A sample update manifest is provided at `releases/examples/app-update.example.json`.
 
 A minimum OS version is compatibility metadata, not proof that the app is trusted. The “Ready OS verified” badge must remain absent until source provenance, review, package signing, publisher ownership, and update controls have been implemented.
 
