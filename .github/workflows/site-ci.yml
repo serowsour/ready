@@ -48,6 +48,7 @@ jobs:
           for file in releases/examples/*.json; do
             python -m json.tool "$file" > /dev/null
           done
+          find releases/os releases/apps -type f -name '*.json' -print0 | xargs -0 -r -n1 python -m json.tool > /dev/null
 
       - name: Smoke test local website
         run: |
