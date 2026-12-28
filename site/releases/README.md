@@ -22,7 +22,7 @@ os/
 
 The version in the folder name (without the optional `v`) must match the `version` in its manifest. The website parses versions using Semantic Versioning and selects the highest entry whose status is exactly `published`.
 
-An update is nested under the release line it updates. Its `from_version` must match that parent release version, and its own version must be higher. Example manifests live in `examples/`, outside the paths scanned by the website.
+An update is nested under the release line it updates. Its `from_version` must match that parent release version, and its own version must be higher. The tracked `v0.1.0` and `v0.2.0` OS entries are **draft skeletons** showing the intended layout; they contain no real ISO URL, checksum, or published binary. The website ignores them for public downloads until their status is deliberately changed to `published` after a real release is ready. Generic example manifests also live in `examples/`, outside the paths scanned by the website.
 
 ## First-party applications
 
