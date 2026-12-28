@@ -15,7 +15,7 @@ Ready OS is actively changing. Features, installers, package layouts, update mec
 - A successful boot does not mean every feature is complete or secure.
 - No production-security, data-preservation, or compatibility guarantee is made.
 - Only use release files published through the official project channels, and verify the published SHA-256 checksum. A checksum detects accidental corruption; it is not a digital signature.
-- Do not treat an empty or example manifest as evidence that a downloadable release exists.
+- Do not treat an empty, draft, or example manifest as evidence that a downloadable release exists. The checked-in `0.1.0` / `0.2.0` catalogue entries are layout examples only.
 
 There is currently **no stable-release promise**. The project will clearly label what is implemented, experimental, planned, or unavailable.
 
