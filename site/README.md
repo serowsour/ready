@@ -70,8 +70,10 @@ site/
           v0.2.1/update.json
     apps/
       ready-calc/
-        v0.1.0/app.json
-        v0.1.0/updates/v0.1.1/update.json
+        v0.1.0/
+          app.json
+          updates/
+            v0.1.1/update.json
   static/
     index.html
     css/desktop.css
