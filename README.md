@@ -75,7 +75,7 @@ The website scans the release folders and reads their JSON manifests. Only entri
 - `site/releases/os/<release-version>/release.json` describes an OS release.
 - `site/releases/os/<release-version>/updates/<update-version>/update.json` describes an update based on that OS release line.
 - `site/releases/apps/<app-id>/<app-version>/app.json` describes a first-party app release, including its minimum supported Ready OS version.
-- Each OS release manifest can list its screenshots and its GitHub/mirror download URLs.
+- OS release manifests hold release metadata and GitHub/mirror download URLs. The gallery index stores screenshots with the exact OS version they represent; the Downloads page filters it to the selected release.
 - The general gallery is populated through `site/gallery/screenshots.json`.
 
 ISO files, package archives, and large third-party source archives must be published as GitHub Release assets or through a configured mirror/object store. **Do not commit large binary releases to this repository.** Keep checksums, file sizes, source references, and URLs in the manifests. A mirror is optional and is hidden until a real URL is configured.
